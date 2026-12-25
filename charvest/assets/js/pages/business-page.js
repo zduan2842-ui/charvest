@@ -10,6 +10,18 @@
   if (!D || !C) return;
 
   const E = D.economics;
+  const EN = /^en/i.test(document.documentElement.lang || '');
+  const X = window.SITE_EN || {};
+  const T = (zh, en) => (EN ? en : zh);
+
+  // 英文页使用英文字段，数值仍取中文主数据
+  const BOM = D.bom.map((b, i) => Object.assign({}, b, EN && X.bom ? X.bom[i] : {}));
+  const COMP = D.competition.map((c, i) => Object.assign({}, c, EN && X.competition ? X.competition[i] : {}));
+  const FUND = {
+    self: D.funding.self.map((f, i) => Object.assign({}, f, EN && X.funding ? X.funding.self[i] : {})),
+    ask: D.funding.ask.map((f, i) => Object.assign({}, f, EN && X.funding ? X.funding.ask[i] : {}))
+  };
+
   const C_EMBER = '#E4693C';
   const C_STRAW = '#D6B15F';
   const C_SAGE = '#94AE8C';
@@ -17,7 +29,7 @@
   const C_TEXT = '#ECE8DF';
   const GRID = 'rgba(236,232,223,.07)';
   const AXIS = 'rgba(236,232,223,.16)';
-  const nf = (v, d) => Number(v).toLocaleString('zh-CN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const nf = (v, d) => Number(v).toLocaleString(EN ? 'en-US' : 'zh-CN', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 
   const tooltip = (extra) => Object.assign({}, C.baseOption().tooltip, extra || {});
 
@@ -25,8 +37,8 @@
   (function () {
     const el = document.getElementById('chart-bom');
     if (!el) return;
-    const colorOf = { '炉体与热工': C_EMBER, '监测与传感': C_STRAW, '组装与物流': C_MUTED };
-    const rows = D.bom.slice().reverse();
+    const colorOf = { '炉体与热工': C_EMBER, 'Kiln & thermal': C_EMBER, '监测与传感': C_STRAW, 'Monitoring & sensing': C_STRAW, '组装与物流': C_MUTED, 'Assembly & logistics': C_MUTED };
+    const rows = BOM.slice().reverse();
     const opt = Object.assign(C.baseOption(), {
       grid: { left: 6, right: 58, top: 6, bottom: 6, containLabel: true },
       xAxis: {
@@ -41,7 +53,7 @@
       },
       tooltip: tooltip({
         trigger: 'item',
-        formatter: (p) => `${p.name}<br><b>¥${p.value}</b>　占 BOM ${(p.value / E.bomRmb * 100).toFixed(0)}%`
+        formatter: (p) => `${p.name}<br><b>¥${p.value}</b>${T('　占 BOM ', ' · ')}${(p.value / E.bomRmb * 100).toFixed(0)}%${T('', ' of BOM')}`
       }),
       series: [{
         type: 'bar', barWidth: 13,
@@ -63,7 +75,7 @@
     const opt = Object.assign(C.baseOption(), {
       grid: { left: 6, right: 8, top: 24, bottom: 6, containLabel: true },
       xAxis: {
-        type: 'category', data: ['售价', '物料与设备', '单台毛利'],
+        type: 'category', data: EN ? ['Price', 'BOM', 'Gross profit'] : ['售价', '物料与设备', '单台毛利'],
         axisLine: { lineStyle: { color: AXIS } }, axisTick: { show: false },
         axisLabel: { color: '#C6C4BA', fontSize: 12, fontFamily: 'system-ui, sans-serif' }
       },
@@ -78,7 +90,7 @@
           itemStyle: { color: 'transparent' }, data: [0, gross, 0]
         },
         {
-          name: '金额', type: 'bar', stack: 'w', barWidth: 46,
+          name: T('金额', 'Amount'), type: 'bar', stack: 'w', barWidth: 46,
           itemStyle: { borderRadius: [3, 3, 0, 0] },
           label: {
             show: true, position: 'top', color: C_TEXT, fontSize: 13,
@@ -115,17 +127,17 @@
         axisLabel: { color: C_MUTED, fontSize: 10, formatter: '${value}' }
       },
       yAxis: {
-        type: 'category', data: ['每户每季'], axisLine: { show: false }, axisTick: { show: false },
+        type: 'category', data: [T('每户每季', 'Per household · per season')], axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { show: false }
       },
       tooltip: tooltip({
         trigger: 'item',
-        formatter: (p) => `${p.seriesName}<br><b>US$${p.value.toFixed(1)}</b>　占毛碳价值 ${(p.value / total * 100).toFixed(0)}%`
+        formatter: (p) => `${p.seriesName}<br><b>US$${p.value.toFixed(1)}</b>${T('　占毛碳价值 ', ' · ')}${(p.value / total * 100).toFixed(0)}%${T('', ' of gross carbon value')}`
       }),
       series: [
-        { name: '农户碳收益留存', type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_SAGE, borderRadius: [3, 0, 0, 3] }, data: [farmer], label: { show: true, position: 'inside', color: '#12200F', fontSize: 12, fontWeight: 600, formatter: (p) => 'US$' + p.value.toFixed(1) } },
-        { name: '平台净得', type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_EMBER }, data: [net], label: { show: true, position: 'inside', color: '#140A05', fontSize: 11, fontWeight: 600, formatter: (p) => '$' + p.value.toFixed(1) } },
-        { name: '检测分摊', type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_STRAW }, data: [lab], label: { show: true, position: 'inside', color: '#140A05', fontSize: 11, fontWeight: 600, formatter: (p) => '$' + p.value.toFixed(1) } }
+        { name: T('农户碳收益留存', 'Farmer keeps'), type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_SAGE, borderRadius: [3, 0, 0, 3] }, data: [farmer], label: { show: true, position: 'inside', color: '#12200F', fontSize: 12, fontWeight: 600, formatter: (p) => 'US$' + p.value.toFixed(1) } },
+        { name: T('平台净得', 'Platform net'), type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_EMBER }, data: [net], label: { show: true, position: 'inside', color: '#140A05', fontSize: 11, fontWeight: 600, formatter: (p) => '$' + p.value.toFixed(1) } },
+        { name: T('检测分摊', 'Lab testing share'), type: 'bar', stack: 'a', barWidth: 44, itemStyle: { color: C_STRAW }, data: [lab], label: { show: true, position: 'inside', color: '#140A05', fontSize: 11, fontWeight: 600, formatter: (p) => '$' + p.value.toFixed(1) } }
       ]
     });
     C.mount(el, opt);
@@ -148,7 +160,7 @@
       },
       yAxis: {
         type: 'category',
-        data: ['平台 · MRV 净服务费', '平台 · 设备毛利', '农户 · 碳收益留存'],
+        data: EN ? ['Platform · MRV net fee', 'Platform · kiln gross margin', 'Farmers · carbon revenue kept'] : ['平台 · MRV 净服务费', '平台 · 设备毛利', '农户 · 碳收益留存'],
         axisLine: { lineStyle: { color: AXIS } }, axisTick: { show: false },
         axisLabel: { color: '#C6C4BA', fontSize: 11.5, fontFamily: 'system-ui, sans-serif' }
       },
@@ -209,7 +221,7 @@
         textStyle: { color: C_MUTED, fontSize: 10 }
       },
       xAxis: {
-        type: 'value', min: 0, max: MAX, name: '户', nameGap: 4,
+        type: 'value', min: 0, max: MAX, name: T('户', 'households'), nameGap: 4,
         nameTextStyle: { color: C_MUTED, fontSize: 10, padding: [0, 0, 0, -14] },
         axisLine: { lineStyle: { color: AXIS } }, axisTick: { show: false },
         axisLabel: { color: C_MUTED, fontSize: 10 },
@@ -224,17 +236,19 @@
         trigger: 'axis',
         formatter: (ps) => {
           const i = ps[0].dataIndex;
-          return `${xs[i]} 户<br>平台累计毛利 <b>US$${nf(platform[i])}</b><br>农户累计碳收益 <b>US$${nf(farmers[i])}</b>`;
+          return EN
+            ? `${xs[i]} households<br>Platform cumulative gross profit <b>US$${nf(platform[i])}</b><br>Farmers' cumulative carbon revenue <b>US$${nf(farmers[i])}</b>`
+            : `${xs[i]} 户<br>平台累计毛利 <b>US$${nf(platform[i])}</b><br>农户累计碳收益 <b>US$${nf(farmers[i])}</b>`;
         }
       }),
       series: [
         {
-          name: '农户累计碳收益', type: 'line', smooth: true, symbol: 'none',
+          name: T('农户累计碳收益', 'Farmers: cumulative carbon revenue'), type: 'line', smooth: true, symbol: 'none',
           lineStyle: { color: C_SAGE, width: 2 }, itemStyle: { color: C_SAGE },
           areaStyle: { color: 'rgba(148,174,140,.14)' }, data: farmers
         },
         {
-          name: '平台累计毛利（设备 + MRV）', type: 'line', smooth: true, symbol: 'none',
+          name: T('平台累计毛利（设备 + MRV）', 'Platform: cumulative gross profit (kiln + MRV)'), type: 'line', smooth: true, symbol: 'none',
           lineStyle: { color: C_EMBER, width: 2 }, itemStyle: { color: C_EMBER },
           areaStyle: { color: 'rgba(228,105,60,.12)' }, data: platform
         }
@@ -264,9 +278,13 @@
       out.farmer.textContent = fmt(vFarmer, 1);
 
       if (out.note) {
-        out.note.textContent = `${n} 户 = ${n} 台设备 = 每季 ${n} 吨干料。设备毛利 ¥${fmt(vGross)}，`
-          + `MRV 净服务费 US$${fmt(vMrv, 1)}，生物炭 ${fmt(vBio, 2)} 吨。`
-          + (n >= E.householdsPerBatch ? '已达到 100 户标准 MRV 批次。' : `不足一个标准批次（${E.householdsPerBatch} 户），检测成本将被放大。`);
+        out.note.textContent = EN
+          ? `${n} households = ${n} kilns = ${n} t of dry feedstock per season. Kiln gross profit ¥${fmt(vGross)}; `
+            + `MRV net fee US$${fmt(vMrv, 1)}; biochar ${fmt(vBio, 2)} t. `
+            + (n >= E.householdsPerBatch ? 'A standard MRV batch of 100 households is reached.' : `Below one standard batch (${E.householdsPerBatch} households): the lab cost per household goes up.`)
+          : `${n} 户 = ${n} 台设备 = 每季 ${n} 吨干料。设备毛利 ¥${fmt(vGross)}，`
+            + `MRV 净服务费 US$${fmt(vMrv, 1)}，生物炭 ${fmt(vBio, 2)} 吨。`
+            + (n >= E.householdsPerBatch ? '已达到 100 户标准 MRV 批次。' : `不足一个标准批次（${E.householdsPerBatch} 户），检测成本将被放大。`);
       }
 
       if (chart) {
@@ -275,7 +293,7 @@
             markLine: {
               silent: true, symbol: 'none',
               lineStyle: { color: 'rgba(236,232,223,.4)', type: 'dashed', width: 1 },
-              label: { formatter: String(n) + ' 户', color: '#ECE8DF', fontSize: 10, position: 'insideEndTop' },
+              label: { formatter: String(n) + T(' 户', ' households'), color: '#ECE8DF', fontSize: 10, position: 'insideEndTop' },
               data: [{ xAxis: n }]
             }
           }]
@@ -292,7 +310,11 @@
     const el = document.getElementById('chart-market');
     if (!el) return;
     const M = D.market;
-    const rows = [
+    const rows = EN ? [
+      { name: 'TAM · straw burned', v: M.burnedMt, label: M.burnedMt + ' Mt', tip: 'About 70 million tonnes burned (World Bank estimate)' },
+      { name: '1% scenario · 0.7 Mt', v: 0.7, label: '0.7 Mt', tip: '1% of burned straw → 175,000 t biochar → 0.31 Mt CO₂e' },
+      { name: 'SOM · first 100 t', v: 0.0001, label: '100 t', tip: '100 households × 1 t → 25 t biochar → 44 t CO₂e' }
+    ] : [
       { name: 'TAM · 被焚烧秸秆', v: M.burnedMt, label: M.burnedMt + ' Mt', tip: '约 7,000 万吨被焚烧（World Bank 估算）' },
       { name: '1% 情景 · 0.7 Mt', v: 0.7, label: '0.7 Mt', tip: '1% 被焚烧量 → 17.5 万 t 生物炭 → 31 万 t CO₂e' },
       { name: 'SOM · 首批 100 t', v: 0.0001, label: '100 t', tip: '100 户 × 1 t → 25 t 生物炭 → 44 t CO₂e' }
@@ -331,7 +353,7 @@
   (function () {
     const el = document.getElementById('chart-competition');
     if (!el) return;
-    const rows = D.competition.slice().reverse();
+    const rows = COMP.slice().reverse();
     const opt = Object.assign(C.baseOption(), {
       grid: { left: 6, right: 76, top: 6, bottom: 6, containLabel: true },
       xAxis: {
@@ -346,7 +368,7 @@
       },
       tooltip: tooltip({
         trigger: 'item',
-        formatter: (p) => `${p.name}<br><b>约 US$${nf(p.value)}</b><br><span style="color:#96998E">${rows[p.dataIndex].note}</span>`
+        formatter: (p) => `${p.name}<br><b>${T('约 US$', '≈ US$')}${nf(p.value)}</b><br><span style="color:#96998E">${rows[p.dataIndex].note}</span>`
       }),
       series: [{
         type: 'bar', barWidth: 18,
@@ -393,6 +415,6 @@
     });
     C.mount(el, opt);
   }
-  fundingChart('chart-fund-self', D.funding.self, 'rmb', '¥', C_SAGE);
-  fundingChart('chart-fund-ask', D.funding.ask, 'usd', 'US$', C_EMBER);
+  fundingChart('chart-fund-self', FUND.self, 'rmb', '¥', C_SAGE);
+  fundingChart('chart-fund-ask', FUND.ask, 'usd', 'US$', C_EMBER);
 })();

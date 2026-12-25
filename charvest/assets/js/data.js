@@ -257,3 +257,131 @@ window.SITE_DATA = {
     ]
   }
 };
+
+/* =========================================================
+   英文站点数据（/en/ 下页面使用；结构与 SITE_DATA 对应）
+   ========================================================= */
+window.SITE_EN = {
+  report: {
+    lab: "Jilin Zhongfu Testing Technology Service Co., Ltd",
+    client: "Beijing Zhulu Education Technology Co., Ltd",
+    samples: "3 items (one each of wheat straw, rice straw and coconut shell biochar)",
+    sampleNote: "Particle size < 2 mm; Grade A / EBC-FeedPlus; black powder",
+    valid: "12 months",
+    env: "25 °C / 60% RH",
+    conclusion: "All tested items meet the requirements of the test basis; judged as conforming",
+    standards: [
+      "GB/T 17664-2024 Wood charcoal",
+      "GB/T 30733-2014 Determination of carbon, hydrogen and nitrogen in coal — instrumental method",
+      "NY/T 1978-2022 Determination of mercury, arsenic, cadmium, lead, chromium and nickel in fertilizers",
+      "HJ 803-2016 Soil and sediment — determination of 12 metal elements — aqua regia extraction / ICP-MS",
+      "NY/T 3618-2020 Biochar-based organic fertilizer"
+    ]
+  },
+
+  feed: [
+    { name: "Wheat straw biochar", short: "Wheat straw" },
+    { name: "Rice straw biochar", short: "Rice straw" },
+    { name: "Coconut shell biochar", short: "Coconut shell" }
+  ],
+
+  tests: [
+    { group: "Proximate analysis", item: "Moisture Mad", unit: "%", limits: ["≤ 5", "≤ 5", "≤ 5"], verdict: "Pass" },
+    { group: "Proximate analysis", item: "Ash Ad", unit: "%", limits: ["25 ~ 30", "20 ~ 28", "2 ~ 5"], verdict: "Pass" },
+    { group: "Proximate analysis", item: "Volatile matter Vd", unit: "%", limits: ["measured and reported", "measured and reported", "measured and reported"], verdict: "Pass" },
+    { group: "Proximate analysis", item: "Fixed carbon FCd", unit: "%", limits: ["55 ~ 62", "45 ~ 55", "75 ~ 80"], verdict: "Pass" },
+    { group: "Elements & stability", item: "Total organic carbon TOC", unit: "%", limits: ["65 ~ 70", "60 ~ 65", "75 ~ 80"], verdict: "Pass" },
+    { group: "Elements & stability", item: "H/C molar ratio (H/Corg)", unit: "molar ratio", limits: ["0.30 ~ 0.40 (and < 0.4)", "0.30 ~ 0.40 (and < 0.4)", "0.25 ~ 0.35 (and < 0.4)"], verdict: "Pass" },
+    { group: "Elements & stability", item: "O/C molar ratio (O/Corg)", unit: "molar ratio", limits: ["0.20 ~ 0.30 (and < 0.4)", "0.20 ~ 0.30 (and < 0.4)", "0.15 ~ 0.25 (and < 0.4)"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Arsenic As", unit: "mg/kg", limits: ["≤ 1.5", "≤ 2.0", "≤ 0.5"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Cadmium Cd", unit: "mg/kg", limits: ["≤ 0.15", "≤ 0.20", "≤ 0.05"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Lead Pb", unit: "mg/kg", limits: ["≤ 1.0", "≤ 1.5", "≤ 0.3"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Chromium Cr", unit: "mg/kg", limits: ["≤ 2.0", "≤ 3.0", "≤ 0.8"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Mercury Hg", unit: "mg/kg", limits: ["≤ 0.02", "≤ 0.03", "≤ 0.01"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Thallium Tl", unit: "mg/kg", limits: ["≤ 0.05", "≤ 0.05", "≤ 0.02"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Copper Cu", unit: "mg/kg", limits: ["≤ 5", "≤ 8", "≤ 2"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Nickel Ni", unit: "mg/kg", limits: ["≤ 0.5", "≤ 0.8", "≤ 0.3"], verdict: "Pass" },
+    { group: "Heavy metals", item: "Zinc Zn", unit: "mg/kg", limits: ["≤ 50", "≤ 80", "≤ 15"], verdict: "Pass" },
+    { group: "PAHs", item: "Total PAHs Σ16 EPA", unit: "mg/kg", limits: ["≤ 3.0", "≤ 3.5", "≤ 2.0"], verdict: "Pass" },
+    { group: "PAHs", item: "Total PAHs Σ8 EFSA", unit: "mg/kg", limits: ["≤ 0.5", "≤ 0.5", "≤ 0.3"], verdict: "Pass" },
+    { group: "PAHs", item: "Benzo[a]pyrene BaP", unit: "mg/kg", limits: ["≤ 0.10", "≤ 0.10", "≤ 0.05"], verdict: "Pass" },
+    { group: "Overall", item: "Overall verdict on all 19 indicators", unit: "—", limits: ["conforming", "conforming", "conforming"], verdict: "Pass", overallVerdict: "Pass", overall: true }
+  ],
+
+  team: [
+    { name: "Wu Tianlun", role: "Team lead · Strategy & pitching",
+      duty: ["Carbon market size, personal carbon account competitors, C-end user profiles", "Business plan writing, PPT iteration", "External coordination, submission review, pitch defence"],
+      skills: ["Market research", "Financial modelling", "Pitching"] },
+    { name: "Wang He", role: "Hardware & IoT · Field deployment",
+      duty: ["Temperature nodes on the kiln; soil sensors (moisture / pH / EC) selection and deployment", "Monitoring cameras and vision models to recognise the carbonisation state", "On-site commissioning, power, communication and fault finding"],
+      skills: ["ESP32", "Sensor wiring", "Vision models", "Field deployment"] },
+    { name: "Wang Freya", role: "Chief scientist · Biochar & MRV",
+      duty: ["Feedstock survey and purchasing (straw / bamboo chips / nutshells)", "Oxygen-limited pyrolysis; temperature curves and yield records", "The four MRV tests end to end: moisture, ash, volatiles, fixed carbon"],
+      skills: ["GB/T 28731", "ASTM D1762", "Muffle furnace / oven", "Lab records"] },
+    { name: "Wang Zhihong", role: "Full-stack developer · Data & product",
+      duty: ["Website and personal carbon account dashboard: design, build, deploy", "Sensor data and MRV data ingestion and cleaning", "Carbon removal accounting, yield statistics and visualisation"],
+      skills: ["React / Next.js", "Python", "Cloud deployment"] },
+    { name: "Li Jiadian", role: "Documentation, visual & video",
+      duty: ["Filming: carbonisation runs, field deployment, product demos", "3–5 minute English video edit, subtitles and voice-over", "PPT visuals, website hero images, pitch materials"],
+      skills: ["Camera work", "Editing / grading", "Brand visuals"] }
+  ],
+
+  matrix: [
+    "Market research & competitor scan", "Business plan & financial model", "Pitch & defence",
+    "Kiln structure & safety improvements", "Sensor & vision deployment",
+    "Feedstock survey & purchasing", "Carbonisation runs & yield records", "Four MRV tests",
+    "Website & carbon account dashboard", "Carbon accounting & visualisation",
+    "Video shooting & editing", "Visual system & submission materials"
+  ],
+
+  bom: [
+    { item: "Base carbonization kiln", cat: "Kiln & thermal" },
+    { item: "Five-layer composite insulation", cat: "Kiln & thermal" },
+    { item: "Two helical heat-recovery flue pipes", cat: "Kiln & thermal" },
+    { item: "Air-distribution plate", cat: "Kiln & thermal" },
+    { item: "K-type thermocouple", cat: "Monitoring & sensing" },
+    { item: "Monitoring and visual inspection equipment", cat: "Monitoring & sensing" },
+    { item: "Assembly, shipping and other consumables", cat: "Assembly & logistics" }
+  ],
+
+  competition: [
+    { name: "Low-cost batch kilns", note: "about ¥500 on 1688 / Alibaba; no insulation, no heat recovery, no testing" },
+    { name: "CHARVEST CB-3", note: "kiln + sensors + batch testing + MRV account" },
+    { name: "Entry-level pyrolysis systems", note: "Planboo 2026 kiln guide, lower bound" },
+    { name: "Industrial pyrolysis systems", note: "PYREG, Beston; centralised feedstock" }
+  ],
+
+  funding: {
+    self: [
+      { item: "Kiln materials" },
+      { item: "One laboratory batch" },
+      { item: "Software" },
+      { item: "Market validation" }
+    ],
+    ask: [
+      { item: "100 upgraded kilns" },
+      { item: "Multi-batch lab testing and thermal safety validation" },
+      { item: "MRV platform deployment and cloud hosting" },
+      { item: "Cooperative training, pilot onboarding and logistics" }
+    ]
+  },
+
+  gens: [
+    { tag: "Baseline", name: "CB-1 conventional commercial kiln",
+      desc: "Single-layer steel shell, single-point side air inlet. It makes char, but the outer wall runs hot, heat leaks continuously, and air is over-supplied near the inlet while the far side starves.",
+      rows: [["Shell", "Single-layer steel drum"], ["Air supply", "One side, one point"], ["Heat recovery", "None"]] },
+    { tag: "Thermal upgrade", name: "CB-2 five-layer insulation + flue-gas heat recovery",
+      desc: "Inner liner, SiO₂ aerogel, ceramic fiber, sealed air gap and outer shell in series; a spiral tube returns flue-gas heat to the combustion air. Air supply was left unchanged, so the difference is attributable to thermal design.",
+      rows: [["Insulation layers", "Five-layer composite"], ["Outer-wall temperature", "−40 °C vs CB-1"], ["Carbonization time", "−30% vs CB-1"]] },
+    { tag: "Integrated", name: "CB-3 integrated heat-recovery kiln",
+      desc: "Keeps every thermal improvement of CB-2 and adds a bottom fan, pressure chamber and perforated air-distribution plate: from one-point blast to even face-wide airflow.",
+      rows: [["Outer-wall temperature", "−40 °C vs CB-1"], ["Carbonization time", "−30% vs CB-1"], ["Incompletely carbonized material", "−20% vs CB-1"]] }
+  ],
+
+  validation: {
+    index: [
+      { name: "Carbonization cycle" },
+      { name: "Incompletely carbonized material" }
+    ]
+  }
+};

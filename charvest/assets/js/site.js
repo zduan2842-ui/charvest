@@ -42,7 +42,9 @@
   })();
 
   const cfg = window.SITE_CONFIG || {};
-  const fmt = new Intl.NumberFormat('zh-CN');
+  const EN = /^en/i.test(document.documentElement.lang || '');
+  const T = (zh, en) => (EN ? en : zh);
+  const fmt = new Intl.NumberFormat(EN ? 'en-US' : 'zh-CN');
 
   /* ---------- 2. 导航 ---------- */
   const head = document.querySelector('.site-head');
@@ -124,21 +126,21 @@
       const data = new FormData(form);
       const name = (data.get('name') || '').toString().trim();
       if (!name) {
-        if (note) note.textContent = '请填写称呼。';
+        if (note) note.textContent = T('请填写称呼。', 'Please add your name.');
         return;
       }
       if (!cfg.formEndpoint) {
-        if (note) note.textContent = '当前为静态演示站点，表单未接入后端。请发邮件至 ' + (cfg.email || '') + '。';
+        if (note) note.textContent = T('当前为静态演示站点，表单未接入后端。请发邮件至 ', 'This is a static demo; the form has no backend yet. Please email ') + (cfg.email || '') + T('。', '.');
         return;
       }
-      if (note) note.textContent = '正在提交…';
+      if (note) note.textContent = T('正在提交…', 'Sending…');
       try {
         const res = await fetch(cfg.formEndpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
         if (!res.ok) throw new Error('bad status');
         form.reset();
-        if (note) note.textContent = '已收到，我们会在 2 个工作日内回复。';
+        if (note) note.textContent = T('已收到，我们会在 2 个工作日内回复。', 'Received. We will reply within two working days.');
       } catch (err) {
-        if (note) note.textContent = '提交失败，请稍后重试或直接发邮件。';
+        if (note) note.textContent = T('提交失败，请稍后重试或直接发邮件。', 'Sending failed. Please retry later or email us directly.');
       }
     });
   });
@@ -150,8 +152,8 @@
     if (typeof HTMLDialogElement === 'undefined' || typeof document.createElement('dialog').showModal !== 'function') return;
     const dlg = document.createElement('dialog');
     dlg.className = 'zoom';
-    dlg.setAttribute('aria-label', '放大查看图片');
-    dlg.innerHTML = '<button class="zoom-close" type="button" aria-label="关闭">×</button><img alt="">';
+    dlg.setAttribute('aria-label', T('放大查看图片', 'Enlarge image'));
+    dlg.innerHTML = '<button class="zoom-close" type="button" aria-label="' + T('关闭', 'Close') + '">×</button><img alt="">';
     document.body.append(dlg);
     const img = dlg.querySelector('img');
     const closeBtn = dlg.querySelector('.zoom-close');
@@ -185,16 +187,16 @@
 
     const dlg = document.createElement('dialog');
     dlg.className = 'pdf-dlg';
-    dlg.setAttribute('aria-label', '检验报告 PDF 预览');
+    dlg.setAttribute('aria-label', T('检验报告 PDF 预览', 'Test report PDF preview'));
     dlg.innerHTML =
       '<div class="pdf-bar">' +
         '<span class="pdf-bar-title"></span>' +
-        '<a class="pdf-act pdf-open" target="_blank" rel="noopener">新窗口打开</a>' +
-        '<a class="pdf-act pdf-dl" download>下载</a>' +
-        '<button class="pdf-close" type="button" aria-label="关闭预览">×</button>' +
+        '<a class="pdf-act pdf-open" target="_blank" rel="noopener">' + T('新窗口打开', 'Open in new tab') + '</a>' +
+        '<a class="pdf-act pdf-dl" download>' + T('下载', 'Download') + '</a>' +
+        '<button class="pdf-close" type="button" aria-label="' + T('关闭预览', 'Close preview') + '">×</button>' +
       '</div>' +
-      '<div class="pdf-frame"><iframe class="pdf-view" title="检验报告 PDF"></iframe></div>' +
-      '<p class="pdf-tip">共 4 页。若此处未显示，请点“新窗口打开”。</p>';
+      '<div class="pdf-frame"><iframe class="pdf-view" title="' + T('检验报告 PDF', 'Test report PDF') + '"></iframe></div>' +
+      '<p class="pdf-tip">' + T('共 4 页。若此处未显示，请点“新窗口打开”。', '4 pages. If nothing shows here, use “Open in new tab”.') + '</p>';
     document.body.append(dlg);
 
     const title = dlg.querySelector('.pdf-bar-title');
@@ -206,7 +208,7 @@
     triggers.forEach((btn) => {
       btn.addEventListener('click', () => {
         const src = btn.getAttribute('data-pdf');
-        title.textContent = btn.getAttribute('data-pdf-title') || '检验报告';
+        title.textContent = btn.getAttribute('data-pdf-title') || T('检验报告', 'Test report');
         openLink.href = src;
         dlLink.href = src;
         if (view.getAttribute('src') !== src) view.setAttribute('src', src + '#view=FitH');

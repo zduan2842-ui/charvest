@@ -137,6 +137,26 @@ formEndpoint: "",                 // 表单提交地址，如 Formspree；留空
 
 换人或补图时按上表导出三份同名文件即可替换，页面结构不用改；裁切框以“头部在画面上三分之一、保留手部动作”为准。
 
+## 中英文双语
+
+站点为两套静态页面，语言互切只换 URL，不依赖 JS：
+
+| 语言 | 目录 | 入口 | 说明 |
+| --- | --- | --- | --- |
+| 中文（默认） | 根目录 | `index.html` | `lang="zh-CN"` |
+| English | `/en/` | `en/index.html` | `lang="en"`，结构与中文一一对应 |
+
+**切换按钮**：页头 `.head-cta` 里的 `.lang-switch`（`lucide:languages` 图标 + “EN / 中文”）。中文页指向 `en/<同名文件>`，英文页指回 `../<同名文件>`，所以切换后停在原页面。CSS 里 `.lang-switch` 见「Header / nav」；窄屏下 `.head-cta` 保留，只隐藏“取得联系”按钮，语言切换仍可见。
+
+**英文内容从哪来**：
+
+- 页面正文：`en/*.html`，为人工改写，不是机器直译；
+- 结构化数据与图表文案：`assets/js/data.js` 末尾的 `window.SITE_EN`，与 `SITE_DATA` 同结构，脚本按 `document.documentElement.lang` 取用（`const EN = /^en/i.test(lang)`）；
+- 图表、测算器、弹窗等脚本内提示：各脚本内的 `T(zh, en)` 就地切换，涉及 `site.js`、`pages/data-page.js`、`pages/product-page.js`、`pages/business-page.js`；
+- 语言切换不刷新数据逻辑：中英文共用同一组数字，英文只换标签与文案。
+
+**新增或修改文案时**：中文改完要同步 `en/` 对应页；数字改了只改 `SITE_DATA`，英文标签在 `SITE_EN`。两者不一致时页面不会报错，但英文页会出现中英混排。
+
 ## 检测报告 PDF 弹窗
 
 检验报告原件存于 `assets/docs/report-ZF20261209G302.pdf`（4 页，432 KB，与 `upload/20-中孚-三种生物炭 (1).pdf` 为同一文件）。任何元素加上 `data-pdf` 即可触发弹窗：
@@ -181,6 +201,8 @@ formEndpoint: "",                 // 表单提交地址，如 Formspree；留空
 ```plaintext
 .
 ├── index.html  product.html  data.html  team.html  business.html  404.html
+├── en/                         英文站（5 个同名页面）
+│   ├── index.html  product.html  data.html  team.html  business.html
 ├── robots.txt
 └── assets/
     ├── css/site.css

@@ -7,11 +7,19 @@
   const C = window.CHARVEST;
   if (!D || !C) return;
 
-  const feed = D.feed;
-  const tests = D.tests;
+  const EN = /^en/i.test(document.documentElement.lang || '');
+  const E = window.SITE_EN || {};
+  const T = (zh, en) => (EN ? en : zh);
+
+  const feed = D.feed.map((f, i) => Object.assign({}, f, EN && E.feed ? E.feed[i] : {}));
+  const tests = D.tests.map((t, i) => {
+    const m = Object.assign({}, t, EN && E.tests ? E.tests[i] : {});
+    if (EN && m.overall) m.values = ['Pass', 'Pass', 'Pass'];
+    return m;
+  });
 
   /* ---------- 报告信息 ---------- */
-  const rep = D.report;
+  const rep = Object.assign({}, D.report, EN && E.report ? E.report : {});
   const fill = (sel, map) => {
     document.querySelectorAll(sel).forEach((el) => {
       const key = el.getAttribute('data-field');
@@ -35,7 +43,7 @@
   const tabs = [...document.querySelectorAll('[data-feed-tab]')];
   const filters = [...document.querySelectorAll('[data-group-filter]')];
   let feedIndex = 0;
-  let group = '全部';
+  let group = T('全部', 'All');
 
   function renderRows() {
     if (!tbody) return;
@@ -64,17 +72,18 @@
       th.classList.toggle('col-on', i === feedIndex);
     });
     const th = document.querySelector('[data-limit-head]');
-    if (th) th.textContent = '技术指标 · ' + feed[feedIndex].short;
+    if (th) th.textContent = T('技术指标 · ', 'Requirement · ') + feed[feedIndex].short;
     if (caption) {
-      caption.textContent = '当前技术指标列对应「' + feed[feedIndex].name
-        + '」；高亮列为该原料的实测值。全部 19 项检验指标判定合格，第 20 行为综合判定。';
+      caption.textContent = EN
+        ? 'The requirement column follows "' + feed[feedIndex].name + '"; the highlighted column is the measured value for that feedstock. All 19 tested indicators passed; row 20 is the overall verdict.'
+        : '当前技术指标列对应「' + feed[feedIndex].name + '」；高亮列为该原料的实测值。全部 19 项检验指标判定合格，第 20 行为综合判定。';
     }
   }
 
   function applyGroup() {
     if (!tbody) return;
     [...tbody.rows].forEach((tr) => {
-      tr.hidden = !(group === '全部' || tr.getAttribute('data-group') === group);
+      tr.hidden = !(group === T('全部', 'All') || tr.getAttribute('data-group') === group);
     });
   }
 
@@ -93,7 +102,7 @@
       filters.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
       applyGroup();
     });
-    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-group-filter') === '全部'));
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('data-group-filter') === T('全部', 'All')));
   });
 
   if (tbody) renderRows();
@@ -109,7 +118,7 @@
       grid: { left: 4, right: 8, top: 42, bottom: 4, containLabel: true },
       xAxis: {
         type: 'category',
-        data: ['固定碳 FCd', '总有机碳 TOC', '灰分 Ad', '挥发分 Vd'],
+        data: EN ? ['Fixed carbon FCd', 'Total organic carbon TOC', 'Ash Ad', 'Volatiles Vd'] : ['固定碳 FCd', '总有机碳 TOC', '灰分 Ad', '挥发分 Vd'],
         axisLine: { lineStyle: { color: 'rgba(236,232,223,.16)' } },
         axisTick: { show: false },
         axisLabel: { color: '#96998E', fontSize: 11, fontFamily: 'system-ui, sans-serif' }
@@ -160,7 +169,7 @@
           markLine: {
             silent: true, symbol: 'none',
             lineStyle: { color: 'rgba(148,174,140,.55)', type: 'dashed', width: 1 },
-            label: { formatter: '稳定性判据 0.40', color: '#94AE8C', fontSize: 10, position: 'insideEndTop' },
+            label: { formatter: T('稳定性判据 0.40', 'Stability limit 0.40'), color: '#94AE8C', fontSize: 10, position: 'insideEndTop' },
             data: [{ yAxis: 0.4 }]
           }
         },

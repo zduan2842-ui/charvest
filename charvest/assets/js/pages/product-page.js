@@ -11,8 +11,12 @@
   const el = document.getElementById('chart-compare');
   if (!el) return;
 
+  const EN = /^en/i.test(document.documentElement.lang || '');
+  const E = window.SITE_EN || {};
+  const T = (zh, en) => (EN ? en : zh);
+
   const V = D.validation;
-  const names = V.index.map((r) => r.name);
+  const names = V.index.map((r, i) => (EN && E.validation ? E.validation.index[i].name : r.name));
   const cb1 = V.index.map((r) => r.cb1);
   const cb2 = V.index.map((r) => (r.cb2 == null ? '-' : r.cb2));
   const cb3 = V.index.map((r) => (r.cb3 == null ? '-' : r.cb3));
@@ -34,7 +38,7 @@
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       formatter: (ps) => {
-        const rows = ps.map((p) => `${p.marker}${p.seriesName}：<b>${p.value === '-' ? '未单列' : p.value}</b>`);
+        const rows = ps.map((p) => `${p.marker}${p.seriesName}: <b>${p.value === '-' ? T('未单列', 'not reported') : p.value}</b>`);
         return ps[0].axisValue + '<br>' + rows.join('<br>');
       }
     }),
@@ -50,7 +54,7 @@
     },
     series: [
       {
-        name: 'CB-1 基准', type: 'bar', barWidth: 18, data: cb1,
+        name: T('CB-1 基准', 'CB-1 baseline'), type: 'bar', barWidth: 18, data: cb1,
         itemStyle: { color: C_MUTED, borderRadius: [2, 2, 0, 0] }
       },
       {
